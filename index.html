@@ -1,0 +1,1100 @@
+<!-- index.html  |  Single-page Udemy-bright site (animation-heavy)
+     ✅ Put these files next to this HTML:
+        - "IMG_0277 copy.jpg"   (your portrait)
+        - "lingo party 3.png"   (your logo)
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Arash Pakdaman — Speak English Naturally</title>
+  <meta name="description" content="Private English coaching focused on fluency, stress & rhythm, and real conversation." />
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- GSAP (animations) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root{
+      /* Udemy-ish + your orange */
+      --bg: #ffffff;
+      --panel: #ffffff;
+      --text: #111827;     /* slate-900 */
+      --muted: #6b7280;    /* slate-500 */
+      --border: rgba(17,24,39,.10);
+      --shadow: 0 10px 30px rgba(17,24,39,.10);
+
+      --purple: #5624d0;   /* Udemy purple */
+      --purple2:#6d28d9;
+      --orange: #ff7a1a;   /* matches your logo */
+      --orange2:#ff9a52;
+
+      --radius: 18px;
+      --radius2: 26px;
+
+      --max: 1120px;
+    }
+
+    *{ box-sizing:border-box; }
+    html{ scroll-behavior:smooth; }
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background: var(--bg);
+      overflow-x:hidden;
+    }
+    a{ color:inherit; text-decoration:none; }
+    .container{ width:min(var(--max), calc(100% - 40px)); margin:0 auto; }
+
+    /* ===== Animated background wash (premium, not noisy) ===== */
+    .bgwash{
+      position:fixed; inset:-20vh -20vw;
+      z-index:-2;
+      background:
+        radial-gradient(60rem 60rem at 10% 10%, rgba(86,36,208,.16), transparent 60%),
+        radial-gradient(55rem 55rem at 95% 20%, rgba(255,122,26,.18), transparent 55%),
+        radial-gradient(65rem 65rem at 70% 95%, rgba(109,40,217,.12), transparent 60%);
+      filter: blur(18px);
+      transform: translateZ(0);
+      animation: washMove 10s ease-in-out infinite alternate;
+    }
+    @keyframes washMove{
+      from{ transform: translate3d(-1.2%, -0.8%, 0) scale(1.02); }
+      to  { transform: translate3d( 1.2%,  0.8%, 0) scale(1.06); }
+    }
+    .noise{
+      position:fixed; inset:0;
+      z-index:-1;
+      pointer-events:none;
+      opacity:.06;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+    }
+
+    /* ===== Header ===== */
+    header{
+      position:sticky; top:0;
+      z-index:50;
+      backdrop-filter: blur(12px);
+      background: rgba(255,255,255,.72);
+      border-bottom: 1px solid rgba(17,24,39,.08);
+    }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 0;
+      gap:14px;
+    }
+    .brand{ display:flex; align-items:center; gap:12px; min-width: 240px; }
+    .logo{
+      width:34px; height:34px; border-radius:12px;
+      background: linear-gradient(135deg, rgba(255,122,26,.28), rgba(86,36,208,.16));
+      display:grid; place-items:center;
+      overflow:hidden;
+      border:1px solid rgba(17,24,39,.10);
+      box-shadow: 0 8px 20px rgba(17,24,39,.10);
+    }
+    .logo img{ width:26px; height:26px; object-fit:contain; }
+    .brand .name{
+      display:flex; flex-direction:column; line-height:1.05;
+    }
+    .brand .name strong{ font-weight:800; font-size:14px; letter-spacing:.2px; }
+    .brand .name span{ font-size:12px; color:var(--muted); font-weight:600; }
+
+    nav{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .navlink{
+      position:relative;
+      font-size:13px;
+      font-weight:700;
+      color: rgba(17,24,39,.72);
+      padding:10px 12px;
+      border-radius:999px;
+      transition: transform .18s ease, background .18s ease, color .18s ease;
+    }
+    .navlink:hover{ background: rgba(86,36,208,.08); color: var(--text); transform: translateY(-1px); }
+    .navlink.active{
+      background: rgba(86,36,208,.12);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(86,36,208,.15);
+    }
+
+    .header-cta{ display:flex; gap:10px; align-items:center; min-width:240px; justify-content:flex-end; }
+    .btn{
+      border:1px solid rgba(17,24,39,.12);
+      background: rgba(255,255,255,.75);
+      padding:10px 12px;
+      border-radius: 999px;
+      font-weight:800;
+      font-size:13px;
+      display:inline-flex; align-items:center; gap:9px;
+      cursor:pointer;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+      user-select:none;
+    }
+    .btn:hover{ transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn.primary{
+      border:none;
+      color:white;
+      background: linear-gradient(135deg, var(--purple), var(--purple2));
+      box-shadow: 0 10px 28px rgba(86,36,208,.26);
+    }
+    .btn .dot{
+      width:10px; height:10px; border-radius:50%;
+      background: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255,122,26,.20);
+    }
+    .btn.primary .dot{
+      background: white;
+      box-shadow: 0 0 0 3px rgba(255,255,255,.22);
+    }
+
+    /* ===== Sections ===== */
+    section{ padding: 70px 0; }
+    .section-title{
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap:16px; flex-wrap:wrap;
+      margin-bottom: 18px;
+    }
+    h2{
+      margin:0;
+      font-size: 28px;
+      letter-spacing:-.6px;
+    }
+    .sub{ color:var(--muted); font-weight:600; max-width: 62ch; }
+
+    .card{
+      background: rgba(255,255,255,.82);
+      border:1px solid rgba(17,24,39,.10);
+      border-radius: var(--radius2);
+      box-shadow: 0 18px 55px rgba(17,24,39,.08);
+    }
+
+    /* ===== Hero ===== */
+    .hero{
+      padding: 56px 0 40px;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 26px;
+      align-items:center;
+    }
+    .kicker{
+      display:inline-flex; align-items:center; gap:10px;
+      border: 1px solid rgba(86,36,208,.18);
+      background: rgba(86,36,208,.06);
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-weight:800;
+      color: rgba(17,24,39,.82);
+      width: fit-content;
+      margin-bottom: 14px;
+    }
+    .kicker .pill{
+      font-size:12px;
+      background: linear-gradient(135deg, rgba(255,122,26,.18), rgba(255,122,26,.08));
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,122,26,.24);
+    }
+    h1{
+      margin: 0 0 12px;
+      font-size: 46px;
+      line-height: 1.05;
+      letter-spacing: -1.2px;
+    }
+    .lead{
+      color: rgba(17,24,39,.72);
+      font-weight:600;
+      font-size: 16px;
+      line-height: 1.7;
+      max-width: 62ch;
+    }
+    .hero-actions{
+      display:flex; gap:12px; flex-wrap:wrap;
+      margin-top: 18px;
+      align-items:center;
+    }
+    .hint{
+      margin-top: 10px;
+      color: var(--muted);
+      font-weight:600;
+      font-size: 13px;
+    }
+
+    .portrait-wrap{
+      position:relative;
+      padding: 22px;
+      border-radius: 32px;
+      overflow:hidden;
+    }
+    .portrait-wrap::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(300px 300px at 20% 20%, rgba(255,122,26,.38), transparent 55%),
+        radial-gradient(320px 320px at 80% 30%, rgba(86,36,208,.34), transparent 60%),
+        radial-gradient(380px 380px at 60% 85%, rgba(109,40,217,.22), transparent 62%);
+      filter: blur(18px);
+      transform: translateZ(0);
+      opacity:.9;
+    }
+    .portrait{
+      position:relative;
+      border-radius: 26px;
+      overflow:hidden;
+      border:1px solid rgba(17,24,39,.10);
+      background: #f3f4f6;
+      box-shadow: 0 22px 60px rgba(17,24,39,.12);
+    }
+    .portrait img{
+      width:100%;
+      height:auto;
+      display:block;
+      transform: translateZ(0);
+    }
+    .badge{
+      position:absolute; left:18px; bottom:18px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.78);
+      border:1px solid rgba(17,24,39,.10);
+      backdrop-filter: blur(10px);
+      font-weight:800;
+      font-size:13px;
+      display:flex; gap:10px; align-items:center;
+      box-shadow: 0 14px 40px rgba(17,24,39,.10);
+    }
+    .badge .spark{
+      width:12px; height:12px;
+      background: linear-gradient(135deg, var(--orange), var(--orange2));
+      border-radius: 4px;
+      transform: rotate(18deg);
+    }
+
+    /* ===== Reviews slider ===== */
+    .slider{
+      position:relative;
+    }
+    .track{
+      display:flex;
+      gap:14px;
+      overflow:auto;
+      scroll-snap-type:x mandatory;
+      padding: 6px 6px 14px;
+      scrollbar-width: none;
+    }
+    .track::-webkit-scrollbar{ display:none; }
+    .quote{
+      min-width: min(420px, 85vw);
+      scroll-snap-align: start;
+      padding: 18px 18px 16px;
+      border-radius: var(--radius2);
+      background: rgba(255,255,255,.85);
+      border:1px solid rgba(17,24,39,.10);
+      box-shadow: 0 18px 55px rgba(17,24,39,.08);
+      position:relative;
+      overflow:hidden;
+    }
+    .quote::after{
+      content:"";
+      position:absolute; inset:-60px -80px auto auto;
+      width: 190px; height: 190px;
+      background: radial-gradient(circle at center, rgba(86,36,208,.16), transparent 60%);
+      transform: rotate(25deg);
+    }
+    .quote strong{ display:block; font-size:14px; }
+    .quote .role{ color: var(--muted); font-weight:700; font-size:12px; margin-top:2px; }
+    .quote p{ margin:10px 0 0; color: rgba(17,24,39,.74); font-weight:600; line-height:1.65; }
+    .quote .more{
+      margin-top: 12px;
+      display:inline-flex; align-items:center; gap:8px;
+      font-weight:900; font-size:13px;
+      color: rgba(86,36,208,.95);
+      cursor:pointer;
+    }
+
+    .slider-controls{
+      display:flex; gap:10px; justify-content:flex-end; align-items:center;
+      margin-top: 10px;
+    }
+    .iconbtn{
+      width:42px; height:42px;
+      border-radius:999px;
+      border:1px solid rgba(17,24,39,.12);
+      background: rgba(255,255,255,.80);
+      display:grid; place-items:center;
+      cursor:pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+      user-select:none;
+    }
+    .iconbtn:hover{ transform: translateY(-1px); box-shadow: var(--shadow); }
+
+    /* ===== Accordion full reviews ===== */
+    .accordion{
+      margin-top: 16px;
+      display:grid;
+      gap: 10px;
+    }
+    .acc-item{
+      border:1px solid rgba(17,24,39,.10);
+      border-radius: 18px;
+      overflow:hidden;
+      background: rgba(255,255,255,.86);
+    }
+    .acc-head{
+      padding: 14px 16px;
+      display:flex; align-items:center; justify-content:space-between;
+      cursor:pointer;
+      user-select:none;
+      font-weight:900;
+      gap:10px;
+    }
+    .acc-head span{ color: rgba(17,24,39,.84); }
+    .acc-head em{ font-style:normal; color: var(--muted); font-weight:800; font-size:12px; }
+    .acc-body{
+      max-height: 0;
+      overflow:hidden;
+      transition: max-height .35s ease;
+    }
+    .acc-inner{
+      padding: 0 16px 14px;
+      color: rgba(17,24,39,.74);
+      font-weight:600;
+      line-height:1.75;
+    }
+    .acc-item.open .acc-body{ max-height: 500px; }
+
+    /* ===== About + Steps ===== */
+    .about-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .panel{
+      padding: 18px;
+      border-radius: var(--radius2);
+      background: rgba(255,255,255,.84);
+      border:1px solid rgba(17,24,39,.10);
+      box-shadow: 0 18px 55px rgba(17,24,39,.07);
+    }
+    .bullets{
+      margin: 12px 0 0; padding:0; list-style:none;
+      display:grid; gap:10px;
+    }
+    .bullets li{
+      display:flex; gap:10px; align-items:flex-start;
+      color: rgba(17,24,39,.76);
+      font-weight:650;
+      line-height:1.55;
+    }
+    .bicon{
+      width:22px; height:22px; border-radius: 8px;
+      background: linear-gradient(135deg, rgba(255,122,26,.20), rgba(86,36,208,.12));
+      border:1px solid rgba(17,24,39,.10);
+      flex:0 0 22px;
+      margin-top: 2px;
+    }
+    .steps{
+      display:grid; gap:12px; margin-top: 6px;
+      position:relative;
+    }
+    .step{
+      padding: 14px 14px 14px 14px;
+      border-radius: 18px;
+      border:1px solid rgba(17,24,39,.10);
+      background: rgba(255,255,255,.88);
+      position:relative;
+      overflow:hidden;
+    }
+    .step strong{ display:block; font-size:14px; }
+    .step p{ margin:8px 0 0; color: rgba(17,24,39,.74); font-weight:600; line-height:1.65; }
+    .step::before{
+      content:"";
+      position:absolute; left:-30px; top:-30px;
+      width:120px; height:120px;
+      background: radial-gradient(circle at center, rgba(255,122,26,.18), transparent 60%);
+    }
+    .underline{
+      position:relative; display:inline-block;
+    }
+    .underline::after{
+      content:"";
+      position:absolute; left:0; right:0; bottom:-6px;
+      height:3px;
+      background: linear-gradient(90deg, var(--orange), var(--purple));
+      transform: scaleX(0);
+      transform-origin:left;
+      border-radius:999px;
+    }
+
+    /* ===== Private Class ===== */
+    .class-grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 16px;
+      align-items:stretch;
+    }
+    .bookcard{
+      padding: 22px;
+      border-radius: 28px;
+      background: rgba(255,255,255,.88);
+      border:1px solid rgba(17,24,39,.10);
+      box-shadow: 0 20px 65px rgba(17,24,39,.10);
+      position:relative;
+      overflow:hidden;
+      transform-style: preserve-3d;
+    }
+    .bookcard::before{
+      content:"";
+      position:absolute; inset:-80px -80px auto auto;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle at center, rgba(86,36,208,.18), transparent 62%);
+      transform: rotate(30deg);
+    }
+    .pricehint{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top: 12px;
+    }
+    .chip{
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(86,36,208,.07);
+      border:1px solid rgba(86,36,208,.16);
+      font-weight:900;
+      font-size:12px;
+      color: rgba(17,24,39,.80);
+    }
+    .chip.orange{
+      background: rgba(255,122,26,.08);
+      border-color: rgba(255,122,26,.22);
+    }
+    .mini{
+      padding: 18px;
+      border-radius: 28px;
+      background: rgba(255,255,255,.86);
+      border:1px solid rgba(17,24,39,.10);
+      box-shadow: 0 18px 55px rgba(17,24,39,.07);
+      display:flex; flex-direction:column; justify-content:space-between;
+      gap:12px;
+      position:relative;
+      overflow:hidden;
+    }
+    .mini::after{
+      content:"";
+      position:absolute; inset:auto -90px -90px auto;
+      width: 240px; height: 240px;
+      background: radial-gradient(circle at center, rgba(255,122,26,.16), transparent 62%);
+    }
+
+    /* ===== Links ===== */
+    .links-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .linkbtn{
+      position:relative;
+      padding: 16px 16px;
+      border-radius: 22px;
+      border:1px solid rgba(17,24,39,.10);
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 18px 55px rgba(17,24,39,.08);
+      display:flex; align-items:center; justify-content:space-between;
+      font-weight:900;
+      overflow:hidden;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .linkbtn:hover{ transform: translateY(-2px); box-shadow: 0 26px 70px rgba(17,24,39,.12); }
+    .linkbtn .tag{
+      font-size:12px; font-weight:900;
+      color: rgba(17,24,39,.70);
+      border:1px solid rgba(17,24,39,.10);
+      background: rgba(17,24,39,.03);
+      padding: 7px 10px;
+      border-radius: 999px;
+    }
+    .shine{
+      position:absolute; inset:-40% auto auto -60%;
+      width: 55%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent);
+      transform: rotate(18deg);
+      opacity:0;
+      pointer-events:none;
+    }
+    .linkbtn:hover .shine{ opacity:1; animation: shineMove .75s ease; }
+    @keyframes shineMove{
+      from{ transform: translateX(0) rotate(18deg); }
+      to  { transform: translateX(320%) rotate(18deg); }
+    }
+
+    footer{
+      padding: 26px 0 50px;
+      color: var(--muted);
+      font-weight:650;
+      font-size: 13px;
+    }
+
+    /* ===== Modal ===== */
+    .modal{
+      position:fixed; inset:0;
+      display:none;
+      place-items:center;
+      z-index:100;
+      background: rgba(17,24,39,.45);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+    }
+    .modal.open{ display:grid; }
+    .modal-card{
+      width: min(820px, 100%);
+      border-radius: 28px;
+      background: rgba(255,255,255,.92);
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow: 0 30px 90px rgba(17,24,39,.25);
+      overflow:hidden;
+    }
+    .modal-top{
+      padding: 14px 16px;
+      display:flex; justify-content:space-between; align-items:center;
+      border-bottom:1px solid rgba(17,24,39,.08);
+    }
+    .modal-top strong{ font-size:14px; }
+    .close{
+      width:42px; height:42px;
+      border-radius:999px;
+      border:1px solid rgba(17,24,39,.12);
+      background: rgba(255,255,255,.80);
+      cursor:pointer;
+      font-weight:900;
+    }
+    .modal-body{
+      padding: 16px;
+      color: rgba(17,24,39,.78);
+      font-weight:650;
+      line-height:1.8;
+      max-height: 70vh;
+      overflow:auto;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 980px){
+      .hero-grid{ grid-template-columns: 1fr; }
+      .about-grid{ grid-template-columns: 1fr; }
+      .class-grid{ grid-template-columns: 1fr; }
+      .links-grid{ grid-template-columns: 1fr; }
+      h1{ font-size: 40px; }
+      .brand{ min-width:auto; }
+      .header-cta{ min-width:auto; }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      html{ scroll-behavior:auto; }
+      .bgwash{ animation:none; }
+      *{ transition:none !important; animation:none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bgwash" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header>
+    <div class="container">
+      <div class="topbar">
+        <a class="brand" href="#home" aria-label="Go to Home">
+          <div class="logo">
+            <img src="lingo party 3.png" alt="Logo">
+          </div>
+          <div class="name">
+            <strong>Arash Pakdaman</strong>
+            <span>Fluency • Stress & Rhythm</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary">
+          <a class="navlink" href="#home" data-spy="home">Home</a>
+          <a class="navlink" href="#reviews" data-spy="reviews">Reviews</a>
+          <a class="navlink" href="#about" data-spy="about">About</a>
+          <a class="navlink" href="#classes" data-spy="classes">Private Class</a>
+          <a class="navlink" href="#links" data-spy="links">Links</a>
+        </nav>
+
+        <div class="header-cta">
+          <a class="btn" href="https://youtube.com/@mr.arsh_english?si=XWEYy21xnIKTXAqa" target="_blank" rel="noreferrer">
+            <span class="dot"></span> YouTube
+          </a>
+          <button class="btn primary magnetic" data-scrollto="#classes">
+            <span class="dot"></span> Book now
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <main id="home" class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="kicker">
+            <span class="pill">Udemy-bright • Premium coaching</span>
+            <span>Online • Fast booking</span>
+          </div>
+
+          <h1 class="reveal">
+            <span class="w">Stop</span> <span class="w">Overthinking.</span>
+            <span class="w">Start</span> <span class="w">Speaking.</span>
+          </h1>
+
+          <p class="lead reveal2">
+            Personal English coaching focused on <strong>stress</strong>, <strong>rhythm</strong>, and
+            <strong>real-world speaking flow</strong> — so your English becomes automatic, natural, and confident.
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn primary magnetic" data-scrollto="#classes">
+              <span class="dot"></span> Book a Private Class
+            </button>
+            <a class="btn magnetic" href="#reviews">
+              <span class="dot"></span> See Reviews
+            </a>
+          </div>
+
+          <div class="hint">Fast booking via AmazingTalker • Scroll for proof & method</div>
+        </div>
+
+        <div class="portrait-wrap card" id="portraitWrap">
+          <div class="portrait" id="portrait">
+            <img src="IMG_0277 copy.jpg" alt="Arash portrait">
+            <div class="badge">
+              <div class="spark"></div>
+              <div>Fluency-first coaching</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- REVIEWS -->
+  <section id="reviews">
+    <div class="container">
+      <div class="section-title">
+        <div>
+          <h2><span class="underline">What learners say</span></h2>
+          <div class="sub">Proof wall + expandable full reviews. (You can paste more later.)</div>
+        </div>
+        <div class="slider-controls">
+          <button class="iconbtn" id="prev" aria-label="Previous review">←</button>
+          <button class="iconbtn" id="next" aria-label="Next review">→</button>
+        </div>
+      </div>
+
+      <div class="slider">
+        <div class="track" id="track" aria-label="Featured reviews">
+          <article class="quote reveal-card" data-full="Very professional and patient... Arash shares a lot of helpful advice and keeps the session clear and supportive.">
+            <strong>Mike Li</strong>
+            <div class="role">Learner</div>
+            <p>“Very professional and patient… many good advice… very helpful.”</p>
+            <div class="more" data-open="Mike Li">Read full review →</div>
+          </article>
+
+          <article class="quote reveal-card" data-full="Patient, corrects pronunciation carefully, repeats until it becomes clear, and identifies weaknesses with actionable feedback.">
+            <strong>Sofi</strong>
+            <div class="role">Learner</div>
+            <p>“Repeated pronunciation until I got it right… understood my weaknesses.”</p>
+            <div class="more" data-open="Sofi">Read full review →</div>
+          </article>
+
+          <article class="quote reveal-card" data-full="Supportive atmosphere, engaging explanations, and a coaching style that motivates growth and confidence in speaking.">
+            <strong>Bi Tran</strong>
+            <div class="role">Learner</div>
+            <p>“Supportive atmosphere… engaging and informative… encourages me to grow.”</p>
+            <div class="more" data-open="Bi Tran">Read full review →</div>
+          </article>
+
+          <article class="quote reveal-card" data-full="Helped me place intonation and stress properly, and continues to guide my progress with clear feedback.">
+            <strong>Anonymous</strong>
+            <div class="role">Learner</div>
+            <p>“Helped me place intonation and stress… continue to guide me.”</p>
+            <div class="more" data-open="Anonymous">Read full review →</div>
+          </article>
+
+          <article class="quote reveal-card" data-full="Suggestions were extremely valuable, practical, and easy to apply. I’ll keep improving with these points in mind.">
+            <strong>Farshid Afzal</strong>
+            <div class="role">Learner</div>
+            <p>“Suggestions were extremely valuable… I’ll keep improving.”</p>
+            <div class="more" data-open="Farshid Afzal">Read full review →</div>
+          </article>
+
+          <article class="quote reveal-card" data-full="Friendly and creative class, thoughtful study suggestions, and a teacher who truly cares about ideas beyond the lesson.">
+            <strong>Cindy</strong>
+            <div class="role">Learner</div>
+            <p>“Friendly and creative… thoughtful study suggestions… cares about themes.”</p>
+            <div class="more" data-open="Cindy">Read full review →</div>
+          </article>
+        </div>
+      </div>
+
+      <div class="accordion" aria-label="Full reviews">
+        <div class="acc-item reveal-card">
+          <div class="acc-head">
+            <span>Full Reviews (Expandable)</span>
+            <em>click to open</em>
+          </div>
+          <div class="acc-body">
+            <div class="acc-inner">
+              <p><strong>Mike Li:</strong> Very professional and patient… helpful advice and a clear approach.</p>
+              <p><strong>Sofi:</strong> Patient correction, repeated practice, and pinpointed weaknesses with guidance.</p>
+              <p><strong>Bi Tran:</strong> Supportive atmosphere, engaging content, motivates growth.</p>
+              <p><strong>Anonymous:</strong> Intonation & stress guidance, structured improvement.</p>
+              <p><strong>Farshid Afzal:</strong> Extremely valuable suggestions, practical feedback.</p>
+              <p><strong>Cindy:</strong> Friendly and creative, thoughtful study suggestions.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container">
+      <div class="section-title">
+        <div>
+          <h2><span class="underline">About me</span></h2>
+          <div class="sub">My method reduces speaking “load” and builds automatic fluency.</div>
+        </div>
+      </div>
+
+      <div class="about-grid">
+        <div class="panel reveal-card">
+          <strong style="font-size:16px;">I teach you how to speak without overthinking.</strong>
+          <ul class="bullets">
+            <li><span class="bicon"></span><span><strong>Fluency-first coaching:</strong> reduce “What should I say?” and build automatic speaking.</span></li>
+            <li><span class="bicon"></span><span><strong>Stress & rhythm training:</strong> natural sentence stress so you sound clear and confident.</span></li>
+            <li><span class="bicon"></span><span><strong>Pronunciation clarity:</strong> targeted correction that makes you easier to understand.</span></li>
+            <li><span class="bicon"></span><span><strong>Structured flow:</strong> each session has a plan—no randomness, no confusion.</span></li>
+          </ul>
+        </div>
+
+        <div class="panel reveal-card">
+          <strong style="font-size:16px;">How it works (3 steps)</strong>
+          <div class="steps">
+            <div class="step">
+              <strong>1) Diagnose</strong>
+              <p>We identify your speaking habits: stress, rhythm, clarity, and hesitation patterns.</p>
+            </div>
+            <div class="step">
+              <strong>2) Train</strong>
+              <p>Guided drills + real conversation, with immediate feedback and correction.</p>
+            </div>
+            <div class="step">
+              <strong>3) Progress</strong>
+              <p>You leave with a simple weekly practice plan (short + realistic).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVATE CLASS -->
+  <section id="classes">
+    <div class="container">
+      <div class="section-title">
+        <div>
+          <h2><span class="underline">Private class</span></h2>
+          <div class="sub">Fast booking via AmazingTalker. You pick a slot and start.</div>
+        </div>
+      </div>
+
+      <div class="class-grid">
+        <div class="bookcard" id="tiltCard">
+          <h3 style="margin:0; font-size:20px; letter-spacing:-.4px;">Book a private class (fast)</h3>
+          <p style="margin:10px 0 0; color: rgba(17,24,39,.74); font-weight:650; line-height:1.75;">
+            Booking is handled through AmazingTalker for speed and convenience.
+            Choose a time slot and we start with a clear plan for fluency + stress & rhythm.
+          </p>
+
+          <div class="pricehint">
+            <span class="chip">Online</span>
+            <span class="chip orange">Stress & Rhythm</span>
+            <span class="chip">Fluency</span>
+          </div>
+
+          <div style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap;">
+            <a class="btn primary magnetic"
+               href="https://en.amazingtalker.com/teachers-and-tutors/arash-pakdaman-f258e834-4450-4487-9d7d-ac2107f3cb41"
+               target="_blank" rel="noreferrer">
+              <span class="dot"></span> Book on AmazingTalker
+            </a>
+            <a class="btn magnetic" href="#links">
+              <span class="dot"></span> Follow / Contact
+            </a>
+          </div>
+
+          <div class="hint">Tip: Add your price + session duration later (I’ll wire it into these chips).</div>
+        </div>
+
+        <div class="mini reveal-card">
+          <div>
+            <strong style="font-size:16px;">Free content</strong>
+            <p style="margin:10px 0 0; color: rgba(17,24,39,.74); font-weight:650; line-height:1.75;">
+              Watch short lessons and speaking tips. (We can embed your latest videos here later.)
+            </p>
+          </div>
+          <a class="btn primary magnetic"
+             href="https://youtube.com/@mr.arsh_english?si=XWEYy21xnIKTXAqa"
+             target="_blank" rel="noreferrer">
+            <span class="dot"></span> Go to YouTube
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LINKS -->
+  <section id="links">
+    <div class="container">
+      <div class="section-title">
+        <div>
+          <h2><span class="underline">Links</span></h2>
+          <div class="sub">Follow + connect. (More links can be added anytime.)</div>
+        </div>
+      </div>
+
+      <div class="links-grid">
+        <a class="linkbtn reveal-card" href="https://www.linkedin.com/in/arash-pakdaman-a70347239?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" target="_blank" rel="noreferrer">
+          <span>LinkedIn</span>
+          <span class="tag">Connect</span>
+          <span class="shine" aria-hidden="true"></span>
+        </a>
+
+        <a class="linkbtn reveal-card" href="https://www.instagram.com/mr.arash_english?igsh=YXpmZGpjaGUyc3Nn&utm_source=qr" target="_blank" rel="noreferrer">
+          <span>Instagram</span>
+          <span class="tag">Daily posts</span>
+          <span class="shine" aria-hidden="true"></span>
+        </a>
+
+        <a class="linkbtn reveal-card" href="https://youtube.com/@mr.arsh_english?si=XWEYy21xnIKTXAqa" target="_blank" rel="noreferrer">
+          <span>YouTube</span>
+          <span class="tag">Watch</span>
+          <span class="shine" aria-hidden="true"></span>
+        </a>
+
+        <a class="linkbtn reveal-card" href="https://x.com/arashpakdaman1?s=21" target="_blank" rel="noreferrer">
+          <span>X</span>
+          <span class="tag">Updates</span>
+          <span class="shine" aria-hidden="true"></span>
+        </a>
+      </div>
+
+      <footer>
+        <div class="container" style="display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:0;">
+          <div>© <span id="year"></span> Arash Pakdaman</div>
+          <div style="display:flex; gap:14px; flex-wrap:wrap;">
+            <a href="#home">Home</a>
+            <a href="#classes">Book</a>
+            <a href="https://en.amazingtalker.com/teachers-and-tutors/arash-pakdaman-f258e834-4450-4487-9d7d-ac2107f3cb41" target="_blank" rel="noreferrer">AmazingTalker</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Modal -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Review modal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <strong id="modalTitle">Review</strong>
+        <button class="close" id="closeModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Helpers ----------
+    const $ = (q, el=document) => el.querySelector(q);
+    const $$ = (q, el=document) => Array.from(el.querySelectorAll(q));
+
+    // ---------- Footer year ----------
+    $("#year").textContent = new Date().getFullYear();
+
+    // ---------- ScrollTo buttons ----------
+    $$("[data-scrollto]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const target = btn.getAttribute("data-scrollto");
+        $(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    // ---------- ScrollSpy (active nav) ----------
+    const sections = ["home","reviews","about","classes","links"].map(id => document.getElementById(id));
+    const navMap = new Map($$("[data-spy]").map(a => [a.getAttribute("data-spy"), a]));
+    const spy = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          navMap.forEach(a => a.classList.remove("active"));
+          navMap.get(e.target.id)?.classList.add("active");
+        }
+      });
+    }, { root:null, threshold:0.55 });
+    sections.forEach(s => s && spy.observe(s));
+
+    // ---------- Slider controls ----------
+    const track = $("#track");
+    const slideBy = () => Math.min(460, track.clientWidth * 0.9);
+    $("#prev").addEventListener("click", ()=> track.scrollBy({ left: -slideBy(), behavior:"smooth" }));
+    $("#next").addEventListener("click", ()=> track.scrollBy({ left:  slideBy(), behavior:"smooth" }));
+
+    // ---------- Accordion ----------
+    $$(".acc-item").forEach(item=>{
+      $(".acc-head", item).addEventListener("click", ()=>{
+        item.classList.toggle("open");
+      });
+    });
+
+    // ---------- Modal full review ----------
+    const modal = $("#modal");
+    const modalTitle = $("#modalTitle");
+    const modalBody = $("#modalBody");
+    const closeModal = () => modal.classList.remove("open");
+
+    $$(".more").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const card = btn.closest(".quote");
+        modalTitle.textContent = btn.getAttribute("data-open") || "Review";
+        modalBody.textContent = card?.getAttribute("data-full") || "Full review text goes here.";
+        modal.classList.add("open");
+      });
+    });
+    $("#closeModal").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e)=>{ if(e.target === modal) closeModal(); });
+    document.addEventListener("keydown", (e)=>{ if(e.key === "Escape") closeModal(); });
+
+    // ---------- Magnetic button (premium hover) ----------
+    function magnetic(el, strength=18){
+      let rect;
+      const onMove = (e)=>{
+        rect = rect || el.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width/2;
+        const y = e.clientY - rect.top  - rect.height/2;
+        el.style.transform = `translate(${x/rect.width*strength}px, ${y/rect.height*strength}px)`;
+      };
+      const onEnter = ()=>{ rect = el.getBoundingClientRect(); el.style.transition = "transform .08s ease"; };
+      const onLeave = ()=>{ el.style.transition = "transform .22s ease"; el.style.transform = "translate(0,0)"; rect = null; };
+      el.addEventListener("mousemove", onMove);
+      el.addEventListener("mouseenter", onEnter);
+      el.addEventListener("mouseleave", onLeave);
+    }
+    $$(".magnetic").forEach(el => magnetic(el, 16));
+
+    // ---------- Tilt card (Private Class) ----------
+    const tilt = $("#tiltCard");
+    if(tilt){
+      let r;
+      const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+      tilt.addEventListener("mousemove",(e)=>{
+        r = tilt.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        const rx = clamp((0.5 - py) * 10, -8, 8);
+        const ry = clamp((px - 0.5) * 10, -8, 8);
+        tilt.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-1px)`;
+      });
+      tilt.addEventListener("mouseleave", ()=> tilt.style.transform = "none");
+    }
+
+    // ---------- Parallax portrait ----------
+    const portraitWrap = $("#portraitWrap");
+    const portrait = $("#portrait");
+    if(portraitWrap && portrait){
+      portraitWrap.addEventListener("mousemove",(e)=>{
+        const r = portraitWrap.getBoundingClientRect();
+        const x = (e.clientX - r.left)/r.width - 0.5;
+        const y = (e.clientY - r.top)/r.height - 0.5;
+        portrait.style.transform = `translate(${x*10}px, ${y*10}px) scale(1.01)`;
+      });
+      portraitWrap.addEventListener("mouseleave",()=> portrait.style.transform = "translate(0,0) scale(1)");
+    }
+
+    // ---------- GSAP reveal animations ----------
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hero word stagger
+    gsap.fromTo(".reveal .w",
+      { y: 18, opacity: 0, filter:"blur(6px)" },
+      { y: 0, opacity: 1, filter:"blur(0px)", duration: .6, ease:"power3.out", stagger: .08, delay: .15 }
+    );
+    gsap.fromTo(".reveal2",
+      { y: 12, opacity: 0 },
+      { y: 0, opacity: 1, duration: .6, ease:"power3.out", delay: .35 }
+    );
+
+    // Underline draw on scroll
+    $$(".underline").forEach(u=>{
+      ScrollTrigger.create({
+        trigger: u,
+        start: "top 80%",
+        onEnter: ()=> gsap.to(u, { "--x": 1 })
+      });
+      // using pseudo element; animate by scaling it
+      gsap.to(u, {
+        scrollTrigger: { trigger: u, start:"top 82%" },
+        onStart: ()=> u.style.setProperty("--draw","1")
+      });
+      // fallback via direct animation of ::after using CSS variable? We'll just animate via class:
+      ScrollTrigger.create({
+        trigger: u,
+        start:"top 80%",
+        onEnter: ()=> u.classList.add("drawn")
+      });
+    });
+    // Apply underline draw by scaling ::after using JS (more consistent):
+    const style = document.createElement("style");
+    style.textContent = `.underline.drawn::after{ transform: scaleX(1); transition: transform .65s cubic-bezier(.2,.8,.2,1); }`;
+    document.head.appendChild(style);
+
+    // Cards reveal
+    $$(".reveal-card").forEach((card, i)=>{
+      gsap.fromTo(card,
+        { y: 18, opacity: 0, filter:"blur(8px)" },
+        {
+          y: 0, opacity: 1, filter:"blur(0px)",
+          duration: .7, ease:"power3.out",
+          scrollTrigger: { trigger: card, start: "top 84%" }
+        }
+      );
+    });
+
+    // Button pulse when "classes" enters
+    const classesBtn = document.querySelector('#classes .btn.primary');
+    if(classesBtn){
+      gsap.fromTo(classesBtn,
+        { scale: 1 },
+        {
+          scale: 1.04,
+          duration: .18,
+          yoyo: true,
+          repeat: 1,
+          ease: "power2.out",
+          scrollTrigger: { trigger: "#classes", start:"top 70%" }
+        }
+      );
+    }
+  </script>
+</body>
+</html>
